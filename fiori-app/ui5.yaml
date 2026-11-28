@@ -1,0 +1,32 @@
+specVersion: "3.0"
+metadata:
+  name: zexplbl
+type: application
+framework:
+  # Local development uses OpenUI5 from npm. When deploying to S/4HANA the
+  # app runs on the system's SAPUI5 runtime; only OpenUI5-compatible
+  # libraries are used, so no code changes are needed.
+  name: OpenUI5
+  version: "1.120.0"
+  libraries:
+    - name: sap.m
+    - name: sap.f
+    - name: sap.ui.core
+    - name: sap.ui.layout
+    - name: sap.ui.table
+    - name: sap.ui.unified
+    - name: themelib_sap_horizon
+server:
+  customMiddleware:
+    # Mock RAP OData V4 backend. Remove (or use ui5-backend.yaml) to proxy
+    # to a real S/4HANA system.
+    - name: zexplbl-mock-backend
+      afterMiddleware: compression
+---
+specVersion: "3.0"
+kind: extension
+type: server-middleware
+metadata:
+  name: zexplbl-mock-backend
+middleware:
+  path: mock/middleware.js

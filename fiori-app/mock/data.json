@@ -1,0 +1,32 @@
+{
+  "Warehouse": [
+    { "Warehouse": "1710", "WarehouseName": "Delphi", "PlantName": "Delphi Processing Plant", "EstablishmentNumber": "EST. 245D" },
+    { "Warehouse": "1720", "WarehouseName": "Dallas", "PlantName": "Dallas Processing Plant", "EstablishmentNumber": "" }
+  ],
+  "Printer": [
+    { "Warehouse": "1710", "PrintType": "01", "PrinterName": "USDA-PRN-01", "IsDefault": true },
+    { "Warehouse": "1710", "PrintType": "01", "PrinterName": "USDA-PRN-02", "IsDefault": false },
+    { "Warehouse": "1710", "PrintType": "02", "PrinterName": "BL-PRN-01", "IsDefault": true },
+    { "Warehouse": "1710", "PrintType": "02", "PrinterName": "BL-PRN-02", "IsDefault": false },
+    { "Warehouse": "1720", "PrintType": "01", "PrinterName": "USDA-DAL-01", "IsDefault": true },
+    { "Warehouse": "1720", "PrintType": "02", "PrinterName": "BL-DAL-01", "IsDefault": false }
+  ],
+  "Item": [
+    { "TransportationUnit": "TU1000456789", "Delivery": "8007654321", "DeliveryItem": "10", "Warehouse": "1710", "GoodsIssueDate": "2026-11-12", "ShipToParty": "17100001", "ShipToName": "Maple Leaf Imports Ltd.", "ShipToCountry": "CA", "CertificateNumber": "MPQ-123456", "Material": "9075919924113", "MaterialDescription": "TRIM_PK_PL,P8X,SPCL,BLND,72%,LEAN,CBQ,CW", "EarliestProductionDate": "2026-10-05", "LatestProductionDate": "2026-10-28", "EarliestExpirationDate": "2027-01-03", "LatestExpirationDate": "2027-01-26", "Batches": "B26100501,B26102801", "LabelQuantity": 30 },
+    { "TransportationUnit": "TU1000456789", "Delivery": "8007654321", "DeliveryItem": "20", "Warehouse": "1710", "GoodsIssueDate": "2026-11-12", "ShipToParty": "17100001", "ShipToName": "Maple Leaf Imports Ltd.", "ShipToCountry": "CA", "CertificateNumber": "MPQ-123456", "Material": "9075919924131", "MaterialDescription": "TRIM_PK,IK,SPCL,BLND,72%,LEAN,SLPSHT,CW", "EarliestProductionDate": "2026-10-02", "LatestProductionDate": "2026-10-27", "EarliestExpirationDate": "2026-12-31", "LatestExpirationDate": "2027-01-25", "Batches": "B26100201,B26102701", "LabelQuantity": 30 },
+    { "TransportationUnit": "TU1000456789", "Delivery": "8007654332", "DeliveryItem": "10", "Warehouse": "1710", "GoodsIssueDate": "2026-11-13", "ShipToParty": "17100002", "ShipToName": "Comercializadora del Norte S.A. de C.V.", "ShipToCountry": "MX", "CertificateNumber": "MPQ-789012", "Material": "9075919924410", "MaterialDescription": "TRIM_PK,IK,SPCL,BLND,51%,LEAN,HTP,CBQ,CW", "EarliestProductionDate": "2026-09-28", "LatestProductionDate": "2026-10-21", "EarliestExpirationDate": "2026-12-27", "LatestExpirationDate": "2027-01-19", "Batches": "B26092801,B26102101", "LabelQuantity": 25 },
+    { "TransportationUnit": "TU1000456789", "Delivery": "8007654332", "DeliveryItem": "20", "Warehouse": "1710", "GoodsIssueDate": "2026-11-13", "ShipToParty": "17100002", "ShipToName": "Comercializadora del Norte S.A. de C.V.", "ShipToCountry": "MX", "CertificateNumber": "MPQ-789012", "Material": "9075919924519", "MaterialDescription": "TRIM_PK,IK,SPCL,BLND,63%,LEAN,CBQ,CW", "EarliestProductionDate": "2026-10-01", "LatestProductionDate": "2026-10-26", "EarliestExpirationDate": "2026-12-30", "LatestExpirationDate": "2027-01-24", "Batches": "B26100101", "LabelQuantity": 35 },
+    { "TransportationUnit": "TU1000456790", "Delivery": "8007654330", "DeliveryItem": "10", "Warehouse": "1710", "GoodsIssueDate": "2026-11-14", "ShipToParty": "17100003", "ShipToName": "Pacific Rim Foods Co.", "ShipToCountry": "JP", "CertificateNumber": "MPQ-345678", "Material": "9075919924618", "MaterialDescription": "TRIM_PK,IK,SPCL,BLND,72%,LEAN,HTP,CBQ,CW", "EarliestProductionDate": "2026-09-25", "LatestProductionDate": "2026-10-20", "EarliestExpirationDate": "2026-12-24", "LatestExpirationDate": "2027-01-18", "Batches": "B26092501,B26100801,B26102001", "LabelQuantity": 40 },
+    { "TransportationUnit": "TU1000456790", "Delivery": "8007654330", "DeliveryItem": "20", "Warehouse": "1710", "GoodsIssueDate": "2026-11-14", "ShipToParty": "17100003", "ShipToName": "Pacific Rim Foods Co.", "ShipToCountry": "JP", "CertificateNumber": "MPQ-345678", "Material": "9075919924717", "MaterialDescription": "TRIM_PK,IK,SPCL,BLND,67%,LEAN,CBQ,CW", "EarliestProductionDate": "2026-09-27", "LatestProductionDate": "2026-10-22", "EarliestExpirationDate": "2026-12-26", "LatestExpirationDate": "2027-01-20", "Batches": "B26092701,B26102201", "LabelQuantity": 40 },
+    { "TransportationUnit": "", "Delivery": "8007654401", "DeliveryItem": "10", "Warehouse": "1710", "GoodsIssueDate": "2026-11-15", "ShipToParty": "17100004", "ShipToName": "Seoul Premium Meats Inc.", "ShipToCountry": "KR", "CertificateNumber": "", "Material": "9075919924820", "MaterialDescription": "TRIM_PK,IK,SPCL,BLND,81%,LEAN,CBQ,CW", "EarliestProductionDate": "2026-10-10", "LatestProductionDate": "2026-10-30", "EarliestExpirationDate": "2027-01-08", "LatestExpirationDate": "2027-01-28", "Batches": "B26101001,B26103001", "LabelQuantity": 18 },
+    { "TransportationUnit": "", "Delivery": "8007654402", "DeliveryItem": "10", "Warehouse": "1710", "GoodsIssueDate": "2026-11-16", "ShipToParty": "17100001", "ShipToName": "Maple Leaf Imports Ltd.", "ShipToCountry": "CA", "CertificateNumber": "MPQ-555001", "Material": "9075919924931", "MaterialDescription": "TRIM_PK,IK,SPCL,BLND,90%,LEAN,CBQ,CW", "EarliestProductionDate": "", "LatestProductionDate": "", "EarliestExpirationDate": "", "LatestExpirationDate": "", "Batches": "", "LabelQuantity": 12 },
+    { "TransportationUnit": "TU2000100001", "Delivery": "8007660001", "DeliveryItem": "10", "Warehouse": "1720", "GoodsIssueDate": "2026-11-12", "ShipToParty": "17200001", "ShipToName": "Maple Leaf Imports Ltd.", "ShipToCountry": "CA", "CertificateNumber": "MPQ-600100", "Material": "9075919925011", "MaterialDescription": "TRIM_PK,IK,SPCL,BLND,72%,LEAN,CBQ,CW", "EarliestProductionDate": "2026-10-06", "LatestProductionDate": "2026-10-19", "EarliestExpirationDate": "2027-01-04", "LatestExpirationDate": "2027-01-17", "Batches": "B26100601", "LabelQuantity": 22 }
+  ],
+  "Country": [
+    { "Country": "CA", "CountryName": "Canada" },
+    { "Country": "JP", "CountryName": "Japan" },
+    { "Country": "KR", "CountryName": "South Korea" },
+    { "Country": "MX", "CountryName": "Mexico" },
+    { "Country": "US", "CountryName": "United States" }
+  ]
+}

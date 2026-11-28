@@ -1,0 +1,4 @@
+.zexplblTuRow { font-weight: 600; }
+.zexplblStatusBar { padding: 0.25rem 1rem; }
+.zexplblHint { font-size: 0.75rem; color: var(--sapContent_LabelColor); }
+.zexplblPayload { font-family: "72Mono", monospace; font-size: 0.75rem; white-space: pre; }

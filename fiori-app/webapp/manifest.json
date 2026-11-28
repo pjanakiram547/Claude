@@ -1,0 +1,62 @@
+{
+  "_version": "1.59.0",
+  "sap.app": {
+    "id": "zexplbl",
+    "type": "application",
+    "i18n": { "bundleUrl": "i18n/i18n.properties", "supportedLocales": [""], "fallbackLocale": "" },
+    "applicationVersion": { "version": "1.0.0" },
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "dataSources": {
+      "mainService": {
+        "uri": "/sap/opu/odata4/sap/zui_explbl_o4/srvd/sap/zui_explbl/0001/",
+        "type": "OData",
+        "settings": { "odataVersion": "4.0" }
+      }
+    },
+    "crossNavigation": {
+      "inbounds": {
+        "ExportLabel-print": {
+          "semanticObject": "ExportLabel",
+          "action": "print",
+          "title": "{{tileTitle}}",
+          "subTitle": "{{tileSubtitle}}",
+          "signature": { "parameters": {}, "additionalParameters": "allowed" }
+        }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "deviceTypes": { "desktop": true, "tablet": true, "phone": false }
+  },
+  "sap.ui5": {
+    "flexEnabled": false,
+    "rootView": { "viewName": "zexplbl.view.App", "type": "XML", "id": "app" },
+    "dependencies": {
+      "minUI5Version": "1.120.0",
+      "libs": {
+        "sap.m": {},
+        "sap.f": {},
+        "sap.ui.core": {},
+        "sap.ui.layout": {},
+        "sap.ui.table": {},
+        "sap.ui.unified": {},
+        "sap.ui.export": { "lazy": true }
+      }
+    },
+    "contentDensities": { "compact": true, "cozy": true },
+    "models": {
+      "i18n": { "type": "sap.ui.model.resource.ResourceModel", "settings": { "bundleName": "zexplbl.i18n.i18n", "supportedLocales": [""], "fallbackLocale": "" } }
+    },
+    "resources": { "css": [{ "uri": "css/style.css" }] },
+    "config": {
+      "defaultWarehouse": "1710",
+      "editDeliveryTarget": {
+        "semanticObject": "EWMOutboundDeliveryOrder",
+        "action": "maintain",
+        "parameter": "OutboundDeliveryOrder"
+      }
+    }
+  }
+}

@@ -1,0 +1,41 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+	<Dialog id="printResultDialog" title="{i18n>printResult}" contentWidth="60rem" resizable="true" draggable="true">
+		<subHeader>
+			<Toolbar>
+				<Text text="{result>/summary}"/>
+			</Toolbar>
+		</subHeader>
+		<Table items="{result>/results}" growing="true" growingThreshold="50">
+			<columns>
+				<Column width="7rem"><Text text="{i18n>colStatus}"/></Column>
+				<Column width="7rem"><Text text="{i18n>delivery}"/></Column>
+				<Column width="9rem"><Text text="{i18n>colMaterial}"/></Column>
+				<Column width="4rem" hAlign="End"><Text text="{i18n>colQty}"/></Column>
+				<Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colRequestId}"/></Column>
+				<Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colCorrelationId}"/></Column>
+				<Column><Text text="{i18n>colMessage}"/></Column>
+				<Column width="4rem"/>
+			</columns>
+			<items>
+				<ColumnListItem>
+					<ObjectStatus text="{result>Status}"
+						state="{= ${result>Status} === 'Completed' || ${result>Status} === 'Accepted' ? 'Success' : 'Error'}"
+						icon="{= ${result>Status} === 'Completed' || ${result>Status} === 'Accepted' ? 'sap-icon://sys-enter-2' : 'sap-icon://error'}"/>
+					<Text text="{result>Delivery}"/>
+					<Text text="{result>Material}"/>
+					<Text text="{result>LabelQuantity}"/>
+					<Text text="{result>RequestId}" wrapping="true"/>
+					<Text text="{result>CorrelationId}"/>
+					<Text text="{result>Message}"/>
+					<Button icon="sap-icon://source-code" tooltip="{i18n>showPayload}" type="Transparent"
+						visible="{= !!${result>Payload}}" press=".onShowPayload"/>
+				</ColumnListItem>
+			</items>
+		</Table>
+		<buttons>
+			<Button id="retryButton" text="{i18n>retryFailed} ({result>/failedCount})" icon="sap-icon://refresh"
+				visible="{= ${result>/failedCount} > 0}" press=".onRetryFailed"/>
+			<Button text="{i18n>close}" type="Emphasized" press=".onCloseResult"/>
+		</buttons>
+	</Dialog>
+</core:FragmentDefinition>
