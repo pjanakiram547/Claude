@@ -1,0 +1,207 @@
+<mvc:View
+	controllerName="zexplbl.controller.App"
+	xmlns="sap.m"
+	xmlns:mvc="sap.ui.core.mvc"
+	xmlns:core="sap.ui.core"
+	xmlns:f="sap.f"
+	xmlns:l="sap.ui.layout"
+	xmlns:t="sap.ui.table"
+	displayBlock="true"
+	height="100%">
+	<App id="app">
+		<f:DynamicPage id="page" fitContent="true" headerExpanded="true" showFooter="true" busy="{view>/busy}" busyIndicatorDelay="0">
+			<f:title>
+				<f:DynamicPageTitle>
+					<f:heading>
+						<Title text="{i18n>appTitle}" level="H2"/>
+					</f:heading>
+					<f:expandedContent>
+						<Label text="{i18n>appDescription}"/>
+					</f:expandedContent>
+					<f:snappedContent>
+						<Label text="{view>/filterSummary}"/>
+					</f:snappedContent>
+					<f:actions>
+						<Button icon="sap-icon://hint" type="Transparent" tooltip="{i18n>infoTitle}" press=".onInfo"/>
+					</f:actions>
+				</f:DynamicPageTitle>
+			</f:title>
+
+			<!-- Selection screen (collapsible filter bar) -->
+			<f:header>
+				<f:DynamicPageHeader pinnable="true">
+					<l:Grid defaultSpan="XL2 L3 M4 S12" hSpacing="1" vSpacing="0" class="sapUiNoContentPadding">
+						<VBox>
+							<Label text="{i18n>tu}" labelFor="tuInput"/>
+							<MultiInput id="tuInput" placeholder="{i18n>tuPlaceholder}" showValueHelp="false"
+								tooltip="{i18n>multiValueHint}" submit=".onTokenSubmit" tokenUpdate=".onTokenUpdate"/>
+						</VBox>
+						<VBox>
+							<Label text="{i18n>delivery}" labelFor="deliveryInput"/>
+							<MultiInput id="deliveryInput" placeholder="{i18n>deliveryPlaceholder}" showValueHelp="false"
+								tooltip="{i18n>multiValueHint}" submit=".onTokenSubmit" tokenUpdate=".onTokenUpdate"/>
+						</VBox>
+						<VBox>
+							<Label text="{i18n>giDate}" labelFor="giDate"/>
+							<DateRangeSelection id="giDate" displayFormat="MM/dd/yyyy" valueFormat="yyyy-MM-dd"
+								dateValue="{view>/filters/giFrom}" secondDateValue="{view>/filters/giTo}"/>
+						</VBox>
+						<VBox>
+							<Label text="{i18n>warehouse}" labelFor="warehouseSelect" required="true"/>
+							<Select id="warehouseSelect" width="100%" forceSelection="false"
+								selectedKey="{view>/filters/warehouse}" items="{view>/warehouses}" change=".onWarehouseChange">
+								<core:Item key="{view>Warehouse}" text="{view>Warehouse} - {view>WarehouseName}"/>
+							</Select>
+						</VBox>
+						<VBox>
+							<Label text="{i18n>shipToCountry}" labelFor="countrySelect"/>
+							<Select id="countrySelect" width="100%" selectedKey="{view>/filters/country}" items="{view>/countries}">
+								<core:Item key="{view>Country}" text="{view>CountryName}"/>
+							</Select>
+						</VBox>
+						<VBox>
+							<Label text="{i18n>shipTo}" labelFor="shipToInput"/>
+							<SearchField id="shipToInput" placeholder="{i18n>shipToPlaceholder}" value="{view>/filters/shipTo}"
+								search=".onSearch" showSearchButton="false"/>
+						</VBox>
+						<HBox alignItems="End" height="100%" class="sapUiTinyMarginTop">
+							<Button id="searchButton" text="{i18n>search}" type="Emphasized" press=".onSearch" class="sapUiTinyMarginEnd"/>
+							<Button id="clearButton" text="{i18n>clear}" type="Transparent" press=".onClear"/>
+						</HBox>
+					</l:Grid>
+				</f:DynamicPageHeader>
+			</f:header>
+
+			<!-- Results: TU -> Delivery -> Product -->
+			<f:content>
+				<t:TreeTable id="resultTree"
+					rows="{path: 'view>/tree/nodes', parameters: {arrayNames: ['nodes'], numberOfExpandedLevels: 2}}"
+					selectionMode="MultiToggle"
+					enableSelectAll="false"
+					visibleRowCountMode="Auto"
+					minAutoRowCount="8"
+					noData="{view>/noDataText}"
+					rowSelectionChange=".onRowSelectionChange">
+					<t:extension>
+						<OverflowToolbar>
+							<Title id="resultsTitle" text="{view>/resultsTitle}" level="H3"/>
+							<ToolbarSpacer/>
+							<Button text="{i18n>refresh}" icon="sap-icon://refresh" press=".onRefresh" enabled="{view>/searched}"/>
+							<Button id="editDeliveryButton" text="{i18n>editDelivery}" icon="sap-icon://edit" press=".onEditDelivery"
+								enabled="{view>/deliverySelected}"/>
+							<ToolbarSeparator/>
+							<Button text="{i18n>expandAll}" icon="sap-icon://expand-all" type="Transparent" press=".onExpandAll"/>
+							<Button text="{i18n>collapseAll}" icon="sap-icon://collapse-all" type="Transparent" press=".onCollapseAll"/>
+							<Button text="{i18n>viewSettings}" icon="sap-icon://action-settings" type="Transparent" press=".onViewSettings"/>
+							<Button text="{i18n>export}" icon="sap-icon://excel-attachment" type="Transparent" press=".onExport"
+								enabled="{= ${view>/tree/productCount} > 0}"/>
+						</OverflowToolbar>
+					</t:extension>
+					<t:rowSettingsTemplate>
+						<t:RowSettings highlight="{= ${view>hasError} ? 'Error' : 'None'}"/>
+					</t:rowSettingsTemplate>
+					<t:columns>
+						<t:Column width="22rem">
+							<Label text="{i18n>colMaterial}"/>
+							<t:template>
+								<HBox alignItems="Center">
+									<core:Icon src="{path: 'view>type', formatter: '.formatter.nodeIcon'}" visible="{= ${view>type} !== 'PRD'}"
+										color="Default" class="sapUiTinyMarginEnd"/>
+									<Text text="{parts: ['view>type', 'view>TransportationUnit', 'view>Delivery', 'view>Material'], formatter: '.formatter.nodeTitle'}"
+										wrapping="false" class="{= ${view>type} === 'PRD' ? '' : 'zexplblTuRow'}"/>
+								</HBox>
+							</t:template>
+						</t:Column>
+						<t:Column minWidth="300">
+							<Label text="{i18n>colDescription}"/>
+							<t:template>
+								<HBox alignItems="Center" wrap="NoWrap">
+									<Text text="{parts: ['view>type', 'view>deliveryCount', 'view>productCount', 'view>ShipToCountry', 'view>MaterialDescription'], formatter: '.formatter.nodeInfo'}"
+										wrapping="false"/>
+									<ObjectStatus visible="{= ${view>type} === 'DLV'}" class="sapUiSmallMarginBegin"
+										title="{i18n>certificate}"
+										text="{= ${view>CertificateNumber} || ${i18n>certificateMissing}}"
+										state="{= ${view>CertificateNumber} ? 'Information' : 'Error'}"
+										icon="{= ${view>CertificateNumber} ? '' : 'sap-icon://error'}"/>
+								</HBox>
+							</t:template>
+						</t:Column>
+						<t:Column width="11rem" sortProperty="EarliestProductionDate">
+							<Label text="{i18n>colOldest}"/>
+							<t:template>
+								<Text text="{path: 'view>EarliestProductionDate', formatter: '.formatter.date'}" wrapping="false"/>
+							</t:template>
+						</t:Column>
+						<t:Column width="11rem">
+							<Label text="{i18n>colNewest}"/>
+							<t:template>
+								<Text text="{path: 'view>LatestProductionDate', formatter: '.formatter.date'}" wrapping="false"/>
+							</t:template>
+						</t:Column>
+						<t:Column width="8rem" hAlign="End">
+							<Label text="{i18n>colLabelQty}"/>
+							<t:template>
+								<Input value="{view>LabelQuantity}" visible="{= ${view>type} === 'PRD'}" type="Number" textAlign="End"
+									valueState="{view>qtyState}" valueStateText="{view>qtyStateText}" liveChange=".onQtyChange"/>
+							</t:template>
+						</t:Column>
+						<t:Column width="6rem" hAlign="Center">
+							<CheckBox selected="{view>/allPrintSelected}" select=".onPrintAll" tooltip="{i18n>colPrint}" text="{i18n>colPrint}"
+								enabled="{= ${view>/tree/productCount} > 0}"/>
+							<t:template>
+								<CheckBox selected="{view>Print}" visible="{= ${view>type} === 'PRD'}" select=".onPrintToggle"/>
+							</t:template>
+						</t:Column>
+					</t:columns>
+				</t:TreeTable>
+			</f:content>
+
+			<!-- Print options + status bar -->
+			<f:footer>
+				<OverflowToolbar height="auto" class="sapUiTinyMarginTopBottom">
+					<VBox class="sapUiSmallMarginEnd">
+						<Label text="{i18n>plant}" labelFor="plantSelect" required="true"/>
+						<Select id="plantSelect" width="12rem" forceSelection="false" selectedKey="{view>/plant}"
+							items="{view>/warehouses}" change=".onPlantChange">
+							<core:Item key="{view>Warehouse}" text="{view>Warehouse} - {view>WarehouseName}"/>
+						</Select>
+						<Text text="{i18n>plantHint}" class="zexplblHint"/>
+					</VBox>
+					<ToolbarSeparator/>
+					<VBox>
+						<Label text="{i18n>usdaPrinter}" labelFor="usdaPrinterSelect" required="true"/>
+						<Select id="usdaPrinterSelect" width="13rem" forceSelection="false" selectedKey="{view>/usdaPrinter}"
+							items="{view>/usdaPrinters}" enabled="{= ${view>/usdaPrinters}.length > 0}">
+							<core:Item key="{view>PrinterName}" text="{view>PrinterName}"/>
+						</Select>
+						<Text text="{i18n>printerHint}" class="zexplblHint"/>
+					</VBox>
+					<Button id="printUsdaButton" text="{i18n>printUsda}" icon="sap-icon://print" type="Emphasized"
+						press=".onPrintUsda" enabled="{= !${view>/printing} &amp;&amp; ${view>/selectedCount} > 0}"/>
+					<ToolbarSeparator/>
+					<VBox>
+						<Label text="{i18n>bilingualPrinter}" labelFor="bilingualPrinterSelect" required="true"/>
+						<Select id="bilingualPrinterSelect" width="13rem" forceSelection="false" selectedKey="{view>/bilingualPrinter}"
+							items="{view>/bilingualPrinters}" enabled="{= ${view>/bilingualPrinters}.length > 0}">
+							<core:Item key="{view>PrinterName}" text="{view>PrinterName}"/>
+						</Select>
+						<Text text="{i18n>printerHint}" class="zexplblHint"/>
+					</VBox>
+					<Button id="printBilingualButton" text="{i18n>printBilingual}" icon="sap-icon://print" type="Emphasized"
+						press=".onPrintBilingual" enabled="{= !${view>/printing} &amp;&amp; ${view>/selectedCount} > 0}"/>
+					<ToolbarSpacer/>
+					<VBox alignItems="End">
+						<HBox alignItems="Center">
+							<Button id="messageButton" icon="sap-icon://message-popup" type="{view>/messageButtonType}"
+								text="{= ${msg>/items}.length}" visible="{= ${msg>/items}.length > 0}" press=".onMessagePopover"
+								class="sapUiTinyMarginEnd"/>
+							<core:Icon src="sap-icon://message-information" class="sapUiTinyMarginEnd"/>
+							<Text id="statusText" text="{view>/statusText}"/>
+						</HBox>
+						<Text text="{view>/lastRefreshedText} | {view>/userText}" class="zexplblHint"/>
+					</VBox>
+				</OverflowToolbar>
+			</f:footer>
+		</f:DynamicPage>
+	</App>
+</mvc:View>

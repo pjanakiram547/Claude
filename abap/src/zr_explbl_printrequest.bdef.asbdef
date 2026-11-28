@@ -1,0 +1,44 @@
+managed implementation in class zbp_r_explbl_printrequest unique;
+strict ( 2 );
+
+define behavior for ZR_EXPLBL_PrintRequest alias PrintRequest
+// Log rows are written in the save sequence, after the Integration Suite call
+with unmanaged save
+lock master
+authorization master ( global )
+etag master LocalLastChanged
+{
+  // Rows are only created through the action; no generic create/update/delete.
+  internal create;
+
+  field ( readonly : update ) RequestId;
+  field ( readonly ) Status, CorrelationId, Message, Payload, CreatedBy, CreatedAt, LastChangedAt, LocalLastChanged;
+
+  // One call per selected product row = one JSON payload per product (FS 2).
+  static action submitPrint parameter ZA_EXPLBL_PrintParam result [1] $self;
+
+  mapping for zexplbl_log corresponding
+  {
+    RequestId          = request_id;
+    ParentRequestId    = parent_request_id;
+    LabelType          = label_type;
+    Plant              = plant;
+    Warehouse          = warehouse;
+    PrinterName        = printer_name;
+    TransportationUnit = transport_unit;
+    Delivery           = delivery;
+    DeliveryItem       = delivery_item;
+    Material           = product;
+    LabelQuantity      = label_qty;
+    DefaultQuantity    = default_qty;
+    ItemSequence       = item_sequence;
+    Status             = status;
+    CorrelationId      = correlation_id;
+    Message            = message;
+    Payload            = payload;
+    CreatedBy          = created_by;
+    CreatedAt          = created_at;
+    LastChangedAt      = last_changed_at;
+    LocalLastChanged   = local_last_changed;
+  }
+}

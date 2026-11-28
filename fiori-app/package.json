@@ -1,0 +1,15 @@
+{
+  "name": "zexplbl",
+  "version": "1.0.0",
+  "description": "RA-094 EWM USDA Stamp and Bilingual Label Printing (SAPUI5)",
+  "private": true,
+  "scripts": {
+    "start": "ui5 serve --port 8080 --open index.html",
+    "serve": "ui5 serve --port 8080",
+    "build": "ui5 build --clean-dest",
+    "test": "node test/unit.test.js"
+  },
+  "devDependencies": {
+    "@ui5/cli": "^4.0.0"
+  }
+}

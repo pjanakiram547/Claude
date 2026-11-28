@@ -1,0 +1,7 @@
+projection;
+strict ( 2 );
+
+define behavior for ZC_EXPLBL_PrintRequest alias PrintRequest
+{
+  use action submitPrint;
+}

@@ -1,0 +1,9 @@
+@EndUserText.label: 'RA-094 USDA Stamp and Bilingual Label Printing'
+define service ZUI_EXPLBL {
+  expose ZC_EXPLBL_Item         as Item;
+  expose ZC_EXPLBL_Printer      as Printer;
+  expose ZC_EXPLBL_Warehouse    as Warehouse;
+  expose ZC_EXPLBL_Country      as Country;
+  expose ZC_EXPLBL_PrintRequest as PrintRequest;
+  expose ZI_EXPLBL_PrintTypeVH  as PrintTypeVH;
+}
