@@ -23,7 +23,8 @@ button,.button{font:inherit;padding:10px 16px;border-radius:8px;border:1px solid
 button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
 button.ghost{background:transparent}
 button:disabled{opacity:.6;cursor:wait}
-audio{width:100%;margin-top:16px}
+audio,video{width:100%;margin-top:16px}
+video{border-radius:10px;background:#000}
 #status{min-height:1.5em;color:var(--muted);margin:10px 0 0}
 #status.error{color:#dc2626}
 .chips{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
