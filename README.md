@@ -13,3 +13,9 @@ Deliverables built from the functional specification **RA-094 – USDA Bilingual
 - The Fiori app is tested locally: unit tests pass, and end-to-end flows were run in headless Chromium against the mock.
 - The ABAP sources have **not** been compiled; no SAP system was available. Release-specific API calls are marked `VERIFY` (see `abap/README.md`).
 - Several FS decisions are still open; see the FS review.
+
+## Other projects
+
+| Folder | Content |
+|--------|---------|
+| [`tts-app/`](tts-app/) | Bhasha Vani: text-to-speech web app for English, Telugu and other Indian languages |

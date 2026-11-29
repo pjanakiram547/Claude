@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bhasha Vani – Text to Speech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600&family=Noto+Sans+Devanagari&family=Noto+Sans+Tamil&family=Noto+Sans+Kannada&family=Noto+Sans+Malayalam&family=Noto+Sans+Bengali&family=Noto+Sans+Gujarati&family=Noto+Sans+Gurmukhi&family=Noto+Nastaliq+Urdu&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>Bhasha Vani <span class="te">భాషా వాణి</span></h1>
+    <p class="sub">Type or paste text in English, Telugu or another Indian language, then listen or download it as MP3.</p>
+  </header>
+
+  <section class="card">
+    <div class="row">
+      <label>Language
+        <select id="lang"><option value="auto">Auto-detect (mixed text OK)</option></select>
+      </label>
+      <label>Engine
+        <select id="engine">
+          <option value="server">Online voice (MP3, downloadable)</option>
+          <option value="browser">Browser voice (offline, device voices)</option>
+        </select>
+      </label>
+    </div>
+
+    <textarea id="text" rows="8" placeholder="ఇక్కడ టైప్ చేయండి… / Type here…"></textarea>
+    <div class="meta">
+      <span id="detected"></span>
+      <span id="count">0</span>
+    </div>
+
+    <details>
+      <summary>Options</summary>
+      <div class="row">
+        <label>English accent <select id="accent"></select></label>
+        <label>Devanagari text is
+          <select id="devanagari">
+            <option value="hi">Hindi</option><option value="mr">Marathi</option><option value="ne">Nepali</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="slow"> Slow speech</label>
+      </div>
+      <div class="row browser-only">
+        <label>Voice <select id="voice"></select></label>
+        <label>Speed <input type="range" id="rate" min="0.5" max="1.8" step="0.1" value="1"></label>
+        <label>Pitch <input type="range" id="pitch" min="0.5" max="1.5" step="0.1" value="1"></label>
+      </div>
+    </details>
+
+    <div class="actions">
+      <button id="speak" class="primary">▶ Speak</button>
+      <button id="stop">■ Stop</button>
+      <a id="download" class="button" hidden>⬇ Download MP3</a>
+      <button id="sample" class="ghost">Insert sample</button>
+      <button id="clear" class="ghost">Clear</button>
+    </div>
+    <audio id="player" controls hidden></audio>
+    <p id="status" role="status"></p>
+  </section>
+
+  <section class="card">
+    <h2>Supported languages</h2>
+    <ul id="langlist" class="chips"></ul>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
