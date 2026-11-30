@@ -257,3 +257,34 @@ Better still, leave the texts empty and let them come from the data element (MAT
 7. Ship-to, Ship-to country and Carrier columns are filled.
 8. SO 30000484 shows 1 row (item 10, delivery 80000556 / 10, batch 6327010010).
 9. The column header reads "Material".
+
+---
+
+## Consumption view `ZOTCC_SALESMERGINREPORT`
+
+The corrected view is in `zotcc_salesmerginreport.ddls.asddls`.
+
+| Problem | Effect | Fix |
+|---|---|---|
+| `_Delivery` is `[0..*]` with no filter | Every `_Delivery.*` field joins **all** delivery rows of the SO item, batch-split sub-items (900001+) included. This is one doubling in **#9** | Path filter `_Delivery[ HigherLvlItmOfBatSpltItm = '000000' ]`. `ZOTCI_DeliveryMarginReport` must expose `HigherLvlItmOfBatSpltItm` (LIPS-UECHA, from `I_DeliveryDocumentItem`) |
+| `_billing` is `[1..1]` | Wrong for unbilled items. If the billing view returns invoice + cancellation, or one invoice per partial delivery, rows multiply | `[0..1]`. `ZOTCI_BILLINGMARGINREPORT` must exclude cancelled and cancellation documents (`BillingDocumentIsCancelled = ''`, `CancelledBillingDocument = ''`). With partial deliveries, join billing on **delivery** document/item (VBRP-VGBEL/VGPOS), not the SO item, or deliveries × invoices cross-multiply |
+| Item weights reference `OrderQuantityUnit` | Wrong unit | `SOItemWeightUnit`. It is renamed because `ItemWeightUnit` is already used by the delivery fields |
+| `PartnerFunction`, `CustomeRPartherFunction`, `Carrier_SH(_Name)`, `OpenQuantityIndicator` | Always empty, or the wrong value | Removed. Replaced by `Carrier_SP/ZC/ZR(_Name)` and `CustHierarchyCustomer(Name)`. **Search the `_TOP`/`_F01` includes for these names** and update the structure and field catalog. Compute the open-quantity flag in ABAP |
+| `shipToParty  /* sold to party */` | Misleading comment | It is the ship-to (WE) |
+| Label `sales Merinereport` | Typo | `Sales Margin Report` |
+
+**Still needed for #9:** the screenshot shows delivery item 10 **and** sub-item 900010, each once with batch 6327010010 and once without. The path filter removes the sub-item rows. The batch/blank doubling, though, comes from **inside `ZOTCI_DeliveryMarginReport`**: Batch or ManufactureDate is joined by delivery or material rather than by delivery item. Send that view and I can fix it. The batch should come from the sub-item, `LIPS-UECHA = main POSNR`, read through an association to the sub-item and `MCH1` for the manufacture date.
+
+**ABAP side** (`get_data` on the consumption view):
+```abap
+SELECT * FROM zotcc_salesmerginreport
+  WHERE salesorganization    IN @s_vkorg
+    AND distributionchannel  IN @s_vtweg
+    AND organizationdivision IN @s_spart
+    AND sodocumentdate       IN @s_audat     " #1 Document Date
+    AND deliverydocument     IN @s_vbelnd    " #5
+    AND deliverydocumenttype IN @s_lfart
+    AND deliverydate         IN @s_lfdat     " #5 Delivery Date
+  INTO TABLE @DATA(lt_data).
+" If any delivery select-option is filled, also: AND deliverydocument <> ''
+```
