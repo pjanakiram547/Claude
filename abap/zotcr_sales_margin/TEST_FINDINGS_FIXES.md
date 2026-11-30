@@ -169,3 +169,91 @@ Re-test with SO 30000366 and check that USD appears in the item rows.
 4. Back from the ALV shows an empty selection screen.
 5. A Delivery Date or Delivery 80000085 filter returns only the linked orders.
 6. The currency column is filled for SO 30000366.
+
+---
+
+## CDS view `ZOTCI_SalesMerginReport`: problems found
+
+The corrected view is in `zotci_salesmerginreport.ddls.asddls`.
+
+| Problem in the current view | Effect | Fix |
+|---|---|---|
+| `_SoPartner_SH` filters `PartnerFunction = 'WE' AND = 'SP' AND = 'ZC' AND = 'ZR'` | That condition can never be true, so Ship-to, Ship-to country and Carrier are always empty | One `[0..1]` association per partner function, using the internal codes: `WE` = ship-to, `SP` = forwarding agent |
+| No `SalesDocumentDate` (VBAK-AUDAT) or `PurchaseOrderByCustomer` (BSTNK) | **#1**: the "Document Date" filter has no field to work on. Only `CreationDate` (ERDAT) exists | Added both fields. In ABAP, map `s_audat` to `SODocumentDate` |
+| No hierarchy partners | **#3** | `_Hier1A` .. `_Hier1D` associations (header-level VBPA). `CustHierarchyCustomer` and `CustHierarchyCustomerName` are built with `coalesce` |
+| `OpenQuantityIndicator` = `OrderQuantityUnit` | The column shows "CS" instead of an indicator | Removed. Compute it in ABAP: order qty minus delivered qty greater than 0 gives 'X' |
+| Weights annotated with `OrderQuantityUnit` | Wrong unit reference | `ItemWeightUnit` |
+| `[0..*]` cardinality on associations that return at most one row | Misleading; a real `[0..*]` path in the projection multiplies rows | `[0..1]` |
+| `TransactionCurrency` is in the view, but the ALV currency column is empty | **#6**: in ABAP the output field (e.g. `WAERK`) is never filled. `MOVE-CORRESPONDING` skips it because the names differ | `ls_out-waerk = ls_cds-transactioncurrency`, or name the ALV field `TRANSACTIONCURRENCY`, and link the amount columns to it (see #6) |
+
+ABAP select for #1, against the CDS:
+```abap
+SELECT * FROM zotci_salesmerginreport
+  WHERE salesorganization   IN @s_vkorg
+    AND distributionchannel IN @s_vtweg
+    AND organizationdivision IN @s_spart
+    AND sodocumentdate      IN @s_audat      " Document Date
+    AND socreatedon         IN @s_erdat      " Created On
+    AND customerreference   IN @s_bstnk
+  INTO TABLE @DATA(lt_cds).
+```
+
+## 9. Items appear duplicated (SO 30000484: 4 rows, VBAP has 1 item)
+
+**What the screenshots show:** SO 30000484 has one item (10). Its delivery 80000556 has a **batch split**: main item `000010` plus sub-item `900010` (batch 6327010010).
+The report rows are:
+
+| Del. item | Batch |
+|---|---|
+| 900010 | 6327010010 |
+| 10 | 6327010010 |
+| 900010 | (blank) |
+| 10 | (blank) |
+
+That is 2 delivery lines × 2 batch lines, a cross product.
+
+**Cause** (the delivery join is in ABAP, because `_Delivery` is commented out in the CDS):
+1. LIPS is joined on `VGBEL`/`VGPOS` only, so both the main item and the batch-split sub-item match the SO item.
+2. The batch, Mfg. date and gross weight are read by delivery + material, or by delivery only, instead of by delivery **item**. Every delivery line then picks up every batch line.
+
+**Fix:** one row per SO item and delivery item. Use the main delivery item for quantities and status, and take the batch from its sub-item.
+```abap
+" delivery main items only (UECHA = 0 -> not a batch-split sub-item)
+SELECT lips~vgbel, lips~vgpos, lips~vbeln, lips~posnr, lips~lfimg, lips~vrkme,
+       lips~charg, likp~lfart, likp~lfdat, likp~vstel, likp~btgew, likp~gewei
+  FROM lips
+  INNER JOIN likp ON likp~vbeln = lips~vbeln
+  FOR ALL ENTRIES IN @lt_cds
+  WHERE lips~vgbel = @lt_cds-salesdocument
+    AND lips~vgpos = @lt_cds-salesdocumentitem
+    AND lips~uecha = '000000'
+  INTO TABLE @DATA(lt_dlv).
+
+" batch of batch-split sub-items, keyed by delivery + MAIN item
+IF lt_dlv IS NOT INITIAL.
+  SELECT vbeln, uecha AS posnr, charg
+    FROM lips
+    FOR ALL ENTRIES IN @lt_dlv
+    WHERE vbeln = @lt_dlv-vbeln
+      AND uecha = @lt_dlv-posnr
+    INTO TABLE @DATA(lt_batch).
+  SORT lt_batch BY vbeln posnr.
+ENDIF.
+" READ lt_batch WITH KEY vbeln/posnr BINARY SEARCH -> fill CHARG when the main item has none.
+" Mfg. date: MCH1/MCHA by MATNR + CHARG (+ WERKS), i.e. by the batch, not by delivery.
+```
+If one item has **several** batches, decide with the functional team: either show the first batch, or show one row per sub-item and drop the main item.
+
+## 10. Typo: column "material" should be "Material"
+
+This is the delivery-section column in the field catalog:
+```abap
+ls_fcat-seltext_l = ls_fcat-seltext_m = ls_fcat-seltext_s = ls_fcat-reptext_ddic = 'Material'.
+" SALV: lo_col->set_long_text( 'Material' ). set_medium_text( ... ). set_short_text( ... ).
+```
+Better still, leave the texts empty and let them come from the data element (MATNR).
+
+### Re-test checklist (additions)
+7. Ship-to, Ship-to country and Carrier columns are filled.
+8. SO 30000484 shows 1 row (item 10, delivery 80000556 / 10, batch 6327010010).
+9. The column header reads "Material".
