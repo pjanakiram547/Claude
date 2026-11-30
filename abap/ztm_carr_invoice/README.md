@@ -4,6 +4,21 @@ Ticket: 90133 TM1 - Top 10 background jobs.
 Source: `ztm_fo_create_carr_invoice_tst.prog.abap`. It still uses include `ZTM_FO_CREATE_CARR_INVOICE_F01` (forms `APP_LOG_CREATE`, `APP_LOG_ADD_MSG`, `APP_LOG_SAVE`), which is unchanged.
 **Not compiled**: no SAP system was available. Run a syntax check and the tests below before transport.
 
+## ECC / classic syntax
+
+The program uses only classic ABAP so it compiles on older NetWeaver releases (7.0x and up):
+- no inline declarations (`DATA(...)`, `FIELD-SYMBOL(...)`), no `VALUE`, `CONV`, `REDUCE` or `NEW`
+- no table expressions (`itab[ ... ]`) or `line_exists`, and no secondary table keys
+- no string templates: `CONCATENATE`, plus `CONVERSION_EXIT_ALPHA_INPUT` instead of `ALPHA = IN`
+- classic Open SQL: no `@` host variables and no comma-separated field lists
+- `CALL METHOD` / `CREATE OBJECT` throughout
+
+Note that the `/SCMTMS/` and `/BOBF/` objects exist only on an SAP TM system, so the program runs there, not on a plain ECC system.
+
+Two declarations to check in SE24 (marked `VERIFY` in the source):
+- `tt_carrier_invoice_alv` must match the type of `ET_ZTM_CARRIER_INVOICE_ALV` of `ZCL_TM_EDI_INV_CREAT_EMAIL->CREATE_CARRIER_INVOICE_NEW3`. If that parameter uses a DDIC table type, use that type instead.
+- The doc-flow object is held as `REF TO object` and `GET_DOC_FLOW` is called dynamically, so its class does not need to be named.
+
 ## Bugs fixed
 
 | # | Where | Problem | Fix |
